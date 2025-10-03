@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VaBien Akademi - İspanyolca Gramer Testi</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+        :root {
+            --primary-color: #8e44ad;
+            --secondary-color: #c0392b;
+            --background-color: #2c3e50;
+            --text-color: #ecf0f1;
+            --container-bg: #34495e;
+            --correct-color: #27ae60;
+            --incorrect-color: #c0392b;
+            --gradient-start: #4a00e0;
+            --gradient-end: #8e2de2;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background-color: var(--container-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+
+        .quiz-header {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .quiz-header h1 {
+            margin: 0;
+            font-size: 1.8rem;
+        }
+        
+        .quiz-header .timer {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 10px;
+            background-color: rgba(0,0,0,0.2);
+            padding: 5px 15px;
+            border-radius: 25px;
+            display: inline-block;
+        }
+
+        .quiz-body {
+            padding: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .rule-box {
+            background-color: rgba(0,0,0,0.2);
+            border-left: 5px solid var(--primary-color);
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .options-list {
+            list-style-type: none;
+            padding: 0;
+            margin-bottom: 20px;
+        }
+
+        .options-list li {
+            margin-bottom: 10px;
+        }
+
+        .option-btn {
+            background-color: #4a5a6a;
+            border: none;
+            color: var(--text-color);
+            display: block;
+            width: 100%;
+            padding: 15px;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 8px;
+            text-align: left;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .option-btn:hover:not([disabled]) {
+            background-color: #5c6f82;
+            transform: translateY(-2px);
+        }
+        
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-color);
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.incorrect {
+            background-color: var(--incorrect-color);
+        }
+
+        .fill-in-blank, .short-answer {
+            width: 100%;
+            padding: 15px;
+            font-size: 1rem;
+            background-color: #4a5a6a;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            color: var(--text-color);
+            margin-bottom: 10px;
+            transition: border-color 0.3s;
+        }
+
+        .fill-in-blank:focus, .short-answer:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .explanation.correct {
+            background-color: rgba(39, 174, 96, 0.2);
+            border-left: 5px solid var(--correct-color);
+            display: block;
+        }
+
+        .explanation.incorrect {
+            background-color: rgba(192, 57, 43, 0.2);
+            border-left: 5px solid var(--incorrect-color);
+            display: block;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--gradient-start), var(--gradient-end));
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: opacity 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        #results {
+            padding: 2rem;
+        }
+        
+        #results h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: conic-gradient(var(--correct-color) 0deg, var(--container-bg) 0deg);
+            transition: background 1s ease-in-out;
+        }
+        .score-circle span {
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .section-scores {
+            margin-top: 20px;
+        }
+        .section-score {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            background-color: rgba(0,0,0,0.2);
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @media (max-width: 600px) {
+            .quiz-header, .quiz-body, #results {
+                padding: 1.5rem;
+            }
+            .quiz-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container" id="quiz">
+        <div class="quiz-header">
+            <h1>VaBien Akademi</h1>
+            <p>İspanyolca Gramer Testi</p>
+            <div id="timer" class="timer">45:00</div>
+        </div>
+        <div class="quiz-body" id="quiz-body">
+            <div id="question-container">
+                <!-- Sorular buraya JS ile yüklenecek -->
+            </div>
+            <div id="explanation" class="explanation"></div>
+            <button class="submit-btn" id="submit">Sonraki Soru / Cevapla</button>
+        </div>
+        <div id="results" style="display: none;">
+            <h2>Test Sonucu</h2>
+            <div id="score-circle" class="score-circle">
+                <span id="final-score">0</span>
+                <span>Puan</span>
+            </div>
+            <p id="result-summary" style="text-align: center; margin-bottom: 20px;"></p>
+            <h3>Bölüm Analizi</h3>
+            <div id="section-scores" class="section-scores"></div>
+            <h3>Hata Analizi</h3>
+            <div id="error-analysis" class="error-analysis"></div>
+            <button class="submit-btn" id="reset-btn">Testi Tekrar Başlat</button>
+        </div>
+    </div>
+
+    <script>
+    const quizData = [
+        // Bölüm 1: Expresar Intenciones y Hablar de Motivos (Niyet ve Sebep Bildirme)
+        {
+            section: "Niyet ve Sebep Bildirme",
+            points: 4,
+            type: 'mcq',
+            question: "Cümleyi doğru şekilde tamamlayın: 'Yo ___ aprender español.'",
+            options: ["quiero", "quieres", "quiere", "queremos"],
+            answer: "quiero",
+            rule: "Niyet belirtmek için 'querer + mastar fiil' yapısı kullanılır. 'Yo' (ben) öznesi için 'querer' fiilinin doğru çekimi 'quiero' dur."
+        },
+        {
+            section: "Niyet ve Sebep Bildirme",
+            points: 4,
+            type: 'mcq',
+            question: "'Neden İspanyolca öğreniyorsun?' sorusuna 'Meksika'da yaşamak için.' cevabını nasıl verirsiniz?",
+            options: ["Porque quiero vivir en México.", "Para vivir en México.", "Por vivir en México.", "Querer vivir en México."],
+            answer: "Para vivir en México.",
+            rule: "Bir amaç belirtmek için 'Para + mastar fiil' yapısı kullanılır. 'Para' burada '-mek için' anlamındadır."
+        },
+        {
+            section: "Niyet ve Sebep Bildirme",
+            points: 4,
+            type: 'fill',
+            question: "Boşluğu doldurun: '¿___ qué estudias español? - ___ mi trabajo.'",
+            answer: "Por, Por",
+            rule: "'Por qué' (neden) sorusuna bir sebep (arkasındaki motivasyon) ile cevap verirken 'Por + isim' yapısı kullanılır. 'Por mi trabajo' (işim için/işimden dolayı)."
+        },
+        {
+            section: "Niyet ve Sebep Bildirme",
+            points: 4,
+            type: 'mcq',
+            question: "Cümleyi doğru şekilde tamamlayın: 'Nosotros ___ viajar a España.'",
+            options: ["queremos", "quieren", "quiero", "quiere"],
+            answer: "queremos",
+            rule: "'Nosotros' (biz) öznesi için 'querer' fiilinin doğru çekimi 'queremos' dur."
+        },
+        {
+            section: "Niyet ve Sebep Bildirme",
+            points: 4,
+            type: 'mcq',
+            question: "'¿Qué queréis hacer este fin de semana?' sorusuna 'Pasear' (dolaşmak) fiilini kullanarak cevap verin.",
+            options: ["Pues yo quiero pasear.", "Pues yo para pasear.", "Pues yo por pasear.", "Pues yo queremos pasear."],
+            answer: "Pues yo quiero pasear.",
+            rule: "Bir niyet belirtirken 'querer + mastar fiil' kullanılır. 'Pasear' mastar haldedir."
+        },
+        // Bölüm 2: Verbos y Preposiciones (Fiiller ve Edatlar)
+        {
+            section: "Fiiller ve Edatlar",
+            points: 4,
+            type: 'mcq',
+            question: "Doğru edatı seçin: 'Quiero conocer ___ tu hermano.'",
+            options: ["a", "en", "de", "con"],
+            answer: "a",
+            rule: "İspanyolcada, bir fiilin nesnesi belirli bir kişi veya evcil hayvan ise, fiil ile nesne arasına 'a' edatı gelir. Buna 'kişisel a' denir."
+        },
+        {
+            section: "Fiiller ve Edatlar",
+            points: 4,
+            type: 'mcq',
+            question: "Cümleyi tamamlayın: 'Vamos ___ playa.'",
+            options: ["a la", "al", "a el", "en la"],
+            answer: "a la",
+            rule: "'Playa' dişil bir kelime olduğu için 'a la' kullanılır. Eğer kelime eril olsaydı (örn: cine), 'a + el' birleşerek 'al' olurdu."
+        },
+        {
+            section: "Fiiller ve Edatlar",
+            points: 4,
+            type: 'short',
+            question: "'a + el' birleşimi ne olur? (Tek kelime yazın)",
+            answer: "al",
+            rule: "İspanyolcada 'a' edatı eril artikel 'el' ile karşılaştığında birleşerek 'al' olur. Örnek: Voy al cine."
+        },
+        {
+            section: "Fiiller ve Edatlar",
+            points: 4,
+            type: 'mcq',
+            question: "Hangi fiil 'con mis compañeros' ile en mantıklı şekilde eşleşir?",
+            options: ["salir", "aprender", "visitar", "estudiar"],
+            answer: "salir",
+            rule: "Görseldeki 'Verbos y Preposiciones' tablosuna göre 'salir' (dışarı çıkmak) fiili 'con mis compañeros' (arkadaşlarımla) ile kullanılır."
+        },
+        {
+            section: "Fiiller ve Edatlar",
+            points: 4,
+            type: 'fill',
+            question: "Boşluğu doldurun: 'Practicar ___'",
+            answer: "español",
+            rule: "Görseldeki tabloya göre 'practicar' fiili 'español' ile eşleştirilmiştir. 'Practicar español' (İspanyolca pratik yapmak)."
+        },
+        // Bölüm 3: El Artículo Determinado (Belirli Artikeller)
+        {
+            section: "Belirli Artikeller",
+            points: 4,
+            type: 'mcq',
+            question: "'pueblo' kelimesinin çoğul hali nedir?",
+            options: ["los pueblos", "las pueblos", "el pueblos", "los pueblo"],
+            answer: "los pueblos",
+            rule: "'el pueblo' (eril, tekil) kelimesinin çoğulu 'los pueblos' (eril, çoğul) olur."
+        },
+        {
+            section: "Belirli Artikeller",
+            points: 4,
+            type: 'mcq',
+            question: "Hangi kelime eril olmasına rağmen '-a' ile biter?",
+            options: ["el idioma", "la casa", "la mesa", "la fiesta"],
+            answer: "el idioma",
+            rule: "Bazı istisnalar vardır. '-a' ile bitmesine rağmen 'el idioma', 'el sofá', 'el problema' gibi kelimeler erildir."
+        },
+        {
+            section: "Belirli Artikeller",
+            points: 4,
+            type: 'fill',
+            question: "Boşluğu doğru artikel ile doldurun: '___ mano'",
+            answer: "la",
+            rule: "İstisnai bir durum olarak '-o' ile bitmesine rağmen 'la mano' dişil bir kelimedir."
+        },
+        {
+            section: "Belirli Artikeller",
+            points: 4,
+            type: 'mcq',
+            question: "Vurgulu 'a' ile başlayan dişil ve tekil kelimeler hangi artikeli alır?",
+            options: ["el", "la", "los", "las"],
+            answer: "el",
+            rule: "Ses uyumu (kakofoni) nedeniyle, vurgulu 'a' sesiyle başlayan dişil ve tekil kelimeler (aula, arte, agua gibi) 'la' yerine 'el' artikeli alır. Örnek: el aula."
+        },
+        {
+            section: "Belirli Artikeller",
+            points: 4,
+            type: 'short',
+            question: "'la discoteca' kelimesinin çoğul halini yazın.",
+            answer: "las discotecas",
+            rule: "'la discoteca' (dişil, tekil) kelimesinin çoğulu 'las discotecas' (dişil, çoğul) olur."
+        },
+        // Bölüm 4: Presente de Indicativo (Şimdiki Zaman)
+        {
+            section: "Şimdiki Zaman",
+            points: 4,
+            type: 'mcq',
+            question: "'hablar' fiilinin 'nosotros' için doğru çekimi nedir?",
+            options: ["hablamos", "hablan", "habláis", "hablo"],
+            answer: "hablamos",
+            rule: "Düzenli -AR fiillerinde 'nosotros' çekimi '-amos' eki ile yapılır: hablar -> hablamos."
+        },
+        {
+            section: "Şimdiki Zaman",
+            points: 4,
+            type: 'mcq',
+            question: "'comprender' fiilinin 'tú' için doğru çekimi nedir?",
+            options: ["comprendes", "comprende", "comprendo", "comprenden"],
+            answer: "comprendes",
+            rule: "Düzenli -ER fiillerinde 'tú' çekimi '-es' eki ile yapılır: comprender -> comprendes."
+        },
+        {
+            section: "Şimdiki Zaman",
+            points: 4,
+            type: 'fill',
+            question: "Boşluğu doldurun: 'Ellos ___ en español.' (escribir)",
+            answer: "escriben",
+            rule: "Düzenli -IR fiillerinde 'ellos/ellas/ustedes' çekimi '-en' eki ile yapılır: escribir -> escriben."
+        },
+        {
+            section: "Şimdiki Zaman",
+            points: 4,
+            type: 'mcq',
+            question: "'(Vosotros) comprendéis' cümlesindeki özne nedir?",
+            options: ["2. çoğul şahıs", "1. çoğul şahıs", "3. tekil şahıs", "2. tekil şahıs"],
+            answer: "2. çoğul şahıs",
+            rule: "'Vosotros/vosotras' İspanya'da kullanılan 2. çoğul şahıs (siz) zamiridir."
+        },
+        {
+            section: "Şimdiki Zaman",
+            points: 4,
+            type: 'short',
+            question: "'(Yo) hablo' cümlesinin Türkçesi nedir?",
+            answer: "Konuşurum",
+            rule: "'Hablo', 'hablar' fiilinin 1. tekil şahıs (yo) için şimdiki zaman çekimidir ve 'konuşurum' veya 'konuşuyorum' anlamına gelir."
+        },
+        // Bölüm 5: Karışık Gramer
+        {
+            section: "Karışık Gramer",
+            points: 4,
+            type: 'mcq',
+            question: "'Usted' zamiri, fiilin kaçıncı şahıs çekimini kullanır?",
+            options: ["3. tekil şahıs", "2. tekil şahıs", "1. tekil şahıs", "3. çoğul şahıs"],
+            answer: "3. tekil şahıs",
+            rule: "'Usted' (resmi siz), anlam olarak 2. tekil şahıs olmasına rağmen, gramer olarak fiilin 3. tekil şahıs (él/ella gibi) çekimini kullanır."
+        },
+        {
+            section: "Karışık Gramer",
+            points: 4,
+            type: 'mcq',
+            question: "'Leo en francés bastante bien.' cümlesi ne anlama gelir?",
+            options: ["Fransızcayı oldukça iyi okurum.", "Fransızcayı biraz okurum.", "Fransızcayı çok iyi okurum.", "Fransızcayı hiç okumam."],
+            answer: "Fransızcayı oldukça iyi okurum.",
+            rule: "'Bastante bien' zarfı 'oldukça iyi' anlamına gelir."
+        },
+        {
+            section: "Karışık Gramer",
+            points: 4,
+            type: 'fill',
+            question: "Boşluğu doldurun: 'Bailo salsa ___ mal.'",
+            answer: "muy",
+            rule: "'Muy mal' ifadesi 'çok kötü' anlamına gelir ve bir eylemin derecesini belirtir."
+        },
+        {
+            section: "Karışık Gramer",
+            points: 4,
+            type: 'mcq',
+            question: "1. çoğul şahıs zamiri hangisidir?",
+            options: ["nosotros/nosotras", "vosotros/vosotras", "ellos/ellas", "yo"],
+            answer: "nosotros/nosotras",
+            rule: "'Nosotros/nosotras', 'biz' anlamına gelen 1. çoğul şahıs zamiridir."
+        },
+        {
+            section: "Karışık Gramer",
+            points: 4,
+            type: 'short',
+            question: "'No hablo nada de ruso.' cümlesinin Türkçesi nedir?",
+            answer: "Hiç Rusça konuşmam",
+            rule: "'Nada de' yapısı bir şeyi 'hiç' yapmadığını veya bilmediğini ifade etmek için kullanılır."
+        }
+    ];
+
+    const quizContainer = document.getElementById('quiz');
+    const questionContainer = document.getElementById('question-container');
+    const explanationEl = document.getElementById('explanation');
+    const submitBtn = document.getElementById('submit');
+    const resultsContainer = document.getElementById('results');
+    const quizBody = document.getElementById('quiz-body');
+    const resetBtn = document.getElementById('reset-btn');
+    const timerEl = document.getElementById('timer');
+
+    let currentQuiz = 0;
+    let score = 0;
+    let userAnswers = [];
+    let timerInterval;
+    let timeLeft = 45 * 60; // 45 dakika
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            const minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+            timerEl.textContent = `${minutes}:${seconds}`;
+
+            if (timeLeft <= 300 && timeLeft > 299) { // 5 dakika kaldı
+                alert('Son 5 dakika!');
+            }
+            if (timeLeft <= 60 && timeLeft > 59) { // 1 dakika kaldı
+                alert('Son 1 dakika!');
+            }
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                showResults();
+            }
+        }, 1000);
+    }
+
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function loadQuiz() {
+        deselectAnswers();
+        explanationEl.style.display = 'none';
+        explanationEl.className = 'explanation';
+        submitBtn.textContent = 'Cevapla';
+
+
+        const currentQuizData = quizData[currentQuiz];
+        let questionHTML = `
+            <div class="section-title">${currentQuizData.section}</div>
+            <div class="rule-box"><strong>Kural Hatırlatması:</strong> ${currentQuizData.rule}</div>
+            <div class="question-text">${currentQuiz + 1}. ${currentQuizData.question}</div>
+        `;
+
+        if (currentQuizData.type === 'mcq') {
+            const shuffledOptions = [...currentQuizData.options];
+            shuffleArray(shuffledOptions);
+            questionHTML += '<ul class="options-list">';
+            shuffledOptions.forEach(option => {
+                questionHTML += `<li><button class="option-btn">${option}</button></li>`;
+            });
+            questionHTML += '</ul>';
+        } else if (currentQuizData.type === 'fill') {
+            questionHTML += `<input type="text" class="fill-in-blank" placeholder="Cevabınızı yazın...">`;
+        } else if (currentQuizData.type === 'short') {
+            questionHTML += `<input type="text" class="short-answer" placeholder="Kısa cevabınızı yazın...">`;
+        }
+        
+        questionContainer.innerHTML = questionHTML;
+
+        if (currentQuizData.type === 'mcq') {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.option-btn').forEach(b => b.style.border = 'none');
+                    btn.style.border = `2px solid ${getComputedStyle(document.documentElement).getPropertyValue('--primary-color')}`;
+                });
+            });
+        }
+    }
+
+    function deselectAnswers() {
+        // Bu fonksiyon, bir sonraki soruya geçmeden önce seçimleri temizler.
+    }
+
+    function getSelected() {
+        let answer;
+        const currentQuizData = quizData[currentQuiz];
+
+        if (currentQuizData.type === 'mcq') {
+            const selectedBtn = Array.from(document.querySelectorAll('.option-btn')).find(btn => btn.style.border.includes('2px'));
+            if (selectedBtn) {
+                answer = selectedBtn.innerText;
+            }
+        } else if (currentQuizData.type === 'fill' || currentQuizData.type === 'short') {
+            const input = document.querySelector('.fill-in-blank, .short-answer');
+            if (input) {
+                answer = input.value.trim();
+            }
+        }
+        return answer;
+    }
+
+    function checkAnswer() {
+        const answer = getSelected();
+        if (!answer) {
+            alert('Lütfen bir cevap seçin veya yazın.');
+            return;
+        }
+
+        const currentQuizData = quizData[currentQuiz];
+        let isCorrect = false;
+        
+        if (currentQuizData.type === 'fill') {
+            const correctAnswers = currentQuizData.answer.split(',').map(a => a.trim().toLowerCase());
+            const userAnswersArr = answer.split(',').map(a => a.trim().toLowerCase());
+            isCorrect = correctAnswers.length === userAnswersArr.length && correctAnswers.every((val, index) => val === userAnswersArr[index]);
+        } else {
+            isCorrect = answer.toLowerCase() === currentQuizData.answer.toLowerCase();
+        }
+
+        userAnswers.push({
+            question: currentQuizData.question,
+            userAnswer: answer,
+            correctAnswer: currentQuizData.answer,
+            isCorrect: isCorrect,
+            section: currentQuizData.section,
+            points: isCorrect ? currentQuizData.points : 0
+        });
+
+        if (isCorrect) {
+            score += currentQuizData.points;
+            explanationEl.innerHTML = `<strong>Doğru!</strong> ${currentQuizData.rule}`;
+            explanationEl.className = 'explanation correct';
+        } else {
+            explanationEl.innerHTML = `<strong>Yanlış.</strong> Doğru cevap: <strong>${currentQuizData.answer}</strong>. <br> ${currentQuizData.rule}`;
+            explanationEl.className = 'explanation incorrect';
+        }
+        explanationEl.style.display = 'block';
+
+        // Butonları ve inputları devre dışı bırak ve renklendir
+        if (currentQuizData.type === 'mcq') {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                if (btn.innerText.toLowerCase() === currentQuizData.answer.toLowerCase()) {
+                    btn.classList.add('correct');
+                } else if (btn.innerText.toLowerCase() === answer.toLowerCase()) {
+                    btn.classList.add('incorrect');
+                }
+                btn.disabled = true;
+            });
+        } else {
+            const input = document.querySelector('.fill-in-blank, .short-answer');
+            input.style.backgroundColor = isCorrect ? 'var(--correct-color)' : 'var(--incorrect-color)';
+            input.disabled = true;
+        }
+
+        submitBtn.textContent = 'Sonraki Soru';
+    }
+
+    function showResults() {
+        clearInterval(timerInterval);
+        quizBody.style.display = 'none';
+        resultsContainer.style.display = 'block';
+
+        const finalScoreEl = document.getElementById('final-score');
+        finalScoreEl.textContent = score;
+        
+        const scoreCircle = document.getElementById('score-circle');
+        const scorePercentage = (score / 100) * 360;
+        setTimeout(() => {
+            scoreCircle.style.background = `conic-gradient(var(--correct-color) ${scorePercentage}deg, var(--container-bg) 0deg)`;
+        }, 100);
+
+
+        const correctAnswersCount = userAnswers.filter(a => a.isCorrect).length;
+        document.getElementById('result-summary').textContent = `${quizData.length} sorudan ${correctAnswersCount} tanesini doğru cevapladınız.`;
+
+        // Bölüm Puanları
+        const sectionScores = {};
+        quizData.forEach(q => {
+            if (!sectionScores[q.section]) {
+                sectionScores[q.section] = { total: 0, user: 0 };
+            }
+            sectionScores[q.section].total += q.points;
+        });
+        userAnswers.forEach(a => {
+            if (a.isCorrect) {
+                sectionScores[a.section].user += a.points;
+            }
+        });
+
+        const sectionScoresEl = document.getElementById('section-scores');
+        sectionScoresEl.innerHTML = '';
+        for (const section in sectionScores) {
+            sectionScoresEl.innerHTML += `
+                <div class="section-score">
+                    <span>${section}</span>
+                    <span>${sectionScores[section].user} / ${sectionScores[section].total} Puan</span>
+                </div>
+            `;
+        }
+
+        // Hata Analizi
+        const errorAnalysisEl = document.getElementById('error-analysis');
+        errorAnalysisEl.innerHTML = '';
+        const wrongAnswers = userAnswers.filter(a => !a.isCorrect);
+        if (wrongAnswers.length > 0) {
+            wrongAnswers.forEach(a => {
+                errorAnalysisEl.innerHTML += `
+                    <div class="rule-box">
+                        <p><strong>Soru:</strong> ${a.question}</p>
+                        <p style="color: var(--incorrect-color);"><strong>Sizin Cevabınız:</strong> ${a.userAnswer}</p>
+                        <p style="color: var(--correct-color);"><strong>Doğru Cevap:</strong> ${a.correctAnswer}</p>
+                    </div>
+                `;
+            });
+        } else {
+            errorAnalysisEl.innerHTML = '<p>Tebrikler, hiç hatanız yok!</p>';
+        }
+    }
+
+    submitBtn.addEventListener('click', () => {
+        if (submitBtn.textContent === 'Cevapla') {
+            checkAnswer();
+        } else {
+            currentQuiz++;
+            if (currentQuiz < quizData.length) {
+                loadQuiz();
+            } else {
+                showResults();
+            }
+        }
+    });
+
+    resetBtn.addEventListener('click', () => {
+        currentQuiz = 0;
+        score = 0;
+        userAnswers = [];
+        timeLeft = 45 * 60;
+        clearInterval(timerInterval);
+        resultsContainer.style.display = 'none';
+        quizBody.style.display = 'block';
+        startTimer();
+        loadQuiz();
+    });
+    
+    // Klavye kısayolları
+    document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.key === 'Enter') {
+            e.preventDefault();
+            submitBtn.click();
+        }
+        if (e.ctrlKey && e.key === 'r') {
+            e.preventDefault();
+            resetBtn.click();
+        }
+    });
+
+    startTimer();
+    loadQuiz();
+    </script>
+</body>
+</html>
